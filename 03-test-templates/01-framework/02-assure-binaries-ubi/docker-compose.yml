@@ -2,7 +2,7 @@ services:
   d:
     # downloader service
     # Prerequisite: build image first, using
-    # https://github.com/ibm-webmethods-continuous-delivery/7u-container-images/blob/main/images/u/ubi9/vm-emu/minimal/build-local-wmui.bat
+    # https://github.com/ibm-webmethods-continuous-delivery/7u-container-images/blob/main/images/u/ubi9/vm-emu/minimal/wmui/build-local.bat
     image: iwcd-vm-emu-min-wmui-u:ubi9
     platform: linux/amd64
     volumes:

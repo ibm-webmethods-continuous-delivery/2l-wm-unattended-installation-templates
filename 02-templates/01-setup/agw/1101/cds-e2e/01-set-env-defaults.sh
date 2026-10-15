@@ -26,7 +26,8 @@ WMUI_WMSCRIPT_TaskEngineRuntimeDriverName=${WMUI_WMSCRIPT_TaskEngineRuntimeDrive
 # (none currently)
 
 # Section 4 - Constants
-export WMUI_CURRENT_SETUP_TEMPLATE_PATH="APIGateway/1101/cds-e2e"
+export WMUI_INSTALLER_GENERATION=11   # products ≤11.x require the v11 installer+umgr binary pair
+export WMUI_CURRENT_SETUP_TEMPLATE_PATH="agw/1101/cds-e2e"
 
 pu_log_i "[/agw/1101/cds-e2e/01-set-env-defaults] Template environment sourced successfully, environment below"
 wmui_log_wmscript_env

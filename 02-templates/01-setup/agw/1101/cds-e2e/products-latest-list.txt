@@ -11,6 +11,7 @@ e2ei/11/IS_11.1.0.0.LATEST/integrationServer/PIECore
 e2ei/11/IS_11.1.0.0.LATEST/integrationServer/PIEG11nConverters
 e2ei/11/LIC_5.7.6.0.LATEST/LICSharedLibsJava/LICSharedLibsJava
 e2ei/11/MTA_11.1.0.0.LATEST/Metering/MTAAgent
+e2ei/11/MWS_11.1.0.0.LATEST/integrationServer/MWSCentralUserManagement
 e2ei/11/MWS_11.1.0.0.LATEST/MWS/MWSCommonDirectoryService
 e2ei/11/MWS_11.1.0.0.LATEST/portal/CAFRLib
 e2ei/11/MWS_11.1.0.0.LATEST/portal/MWSSharedLib

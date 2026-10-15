@@ -34,11 +34,12 @@ _init() {
   __wmui_default_output_folder=${__wmui_default_artifacts_folder}/images
   __wmui_default_output_folder_fixes=${__wmui_default_artifacts_folder}/images/fixes
 
-  # Specialize major version due to parallel versions of installer and update manager
-  __wmui_wm_major_version=${WMUI_WM_MAJOR_VERSION:-12}
+  # Installer generation: 11 = installer+umgr v11 binary pair (covers products ≤11.x)
+  #                        12 = installer+umgr v12 binary pair (covers products 12.x+)
+  __wmui_installer_generation=${WMUI_INSTALLER_GENERATION:-12}
 
   # Default values - URLs and checksums
-  if [ $__wmui_wm_major_version -eq 11 ]; then
+  if [ $__wmui_installer_generation -eq 11 ]; then
     # Default values for v10 and v11
     __wmui_default_installer_url='https://delivery04-mul.dhe.ibm.com/sar/CMA/OSA/0cx80/2/IBM_webMethods_Install_Linux_x64.bin'
     __wmui_default_installer_sha256='07ecdff4efe4036cb5ef6744e1a60b0a7e92befed1a00e83b5afe9cdfd6da8d3'
@@ -136,12 +137,25 @@ wmui_hunt_for_file() {
 }
 
 # Function 03 - assure default installer
+#
+# NOTE: This function downloads the IBM webMethods Installer binary from a Fix Central
+# delivery URL (delivery04-mul.dhe.ibm.com). That URL is NOT officially documented by IBM
+# as a supported download method. The authorised download channel is Passport Advantage
+# Online (PAO), where entitlement is verified before granting access to the binary.
+#
+# This function exists as a CONVENIENCE for framework testing only. It is used exclusively
+# by the test harnesses under 03-test-templates/01-framework/01-assure-binaries-* to verify
+# that the download infrastructure is reachable and the binary is intact.
+#
+# Production users of this library MUST obtain the Installer binary through the
+# entitled channel (Passport Advantage Online) and supply the path via the caller's
+# environment, rather than relying on this function.
 wmui_assure_default_installer() {
   # Parameters
   # $1 - OPTIONAL installer binary location, defaulted to ${__wmui_default_installer_bin}
   local l_default_installer_url="${__wmui_default_installer_url}"
   local l_installer_sha256_sum="${__wmui_default_installer_sha256}"
-  local l_installer_bin="${1:-${__wmui_default_installer_bin}}"
+  local l_installer_bin="${1:-${WMUI_INSTALL_INSTALLER_BIN:-${__wmui_default_installer_bin}}}"
   if ! pu_assure_public_file "${l_default_installer_url}" "${l_installer_bin}" "${l_installer_sha256_sum}"; then
     pu_log_e "WMUI|03| Cannot assure default installer!"
     return 1
@@ -151,13 +165,23 @@ wmui_assure_default_installer() {
   return 0
 }
 
-# Function 04 - assure default installer
+# Function 04 - assure default Update Manager bootstrap binary
+#
+# NOTE: Same caveat as Function 03. The Update Manager bootstrap binary is downloaded
+# from a Fix Central delivery URL that is NOT an officially documented download endpoint.
+# The IBM-documented path is to obtain Update Manager either through the webMethods
+# Installer (which can install it as part of a product selection) or via the Command
+# Central bootstrapper available on IBM Fix Central, both of which require entitlement.
+#
+# This function is provided as a CONVENIENCE for framework testing only. Production users
+# MUST supply the Update Manager binary through an entitled channel and pass its path
+# explicitly, rather than relying on this function.
 wmui_assure_default_umgr_bin() {
   # Parameters
   # $1 - OPTIONAL umgr binary location, defaulted to ${__wmui_default_umgr_bin}
   local l_default_umgr_url="${__wmui_default_umgr_url}"
   local l_umgr_sha256_sum="${__wmui_default_umgr_sha256}"
-  local l_umgr_bin="${1:-${__wmui_default_umgr_bin}}"
+  local l_umgr_bin="${1:-${WMUI_PATCH_UPD_MGR_BOOTSTRAP_BIN:-${__wmui_default_umgr_bin}}}"
   if ! pu_assure_public_file "${l_default_umgr_url}" "${l_umgr_bin}" "${l_umgr_sha256_sum}"; then
     pu_log_e "WMUI|04| Cannot assure default update manager!"
     return 1
@@ -396,7 +420,7 @@ wmui_generate_products_zip_from_list() {
   pu_log_i "WMUI|21| Addressing products image for a given csv list..."
   pu_log_d "WMUI|21| InstallProducts=${1}"
 
-  local l_installer_bin="${2:-${__wmui_default_installer_bin}}"
+  local l_installer_bin="${2:-${WMUI_INSTALL_INSTALLER_BIN:-${__wmui_default_installer_bin}}}"
   if [ ! -f "${l_installer_bin}" ]; then
     pu_log_w "WMUI|21| Installer file ${l_installer_bin} not found, attempting to use the default one..."
     wmui_assure_default_installer "${l_installer_bin}" || return 1
@@ -437,7 +461,7 @@ wmui_generate_products_zip_from_list() {
         l_sdc_server_url=${WMUI_SDC_SERVER_URL_1101:-"https\://sdc.webmethods.io/cgi-bin/dataservewebM111.cgi"}
         ;;
       *)
-        if [ $__wmui_wm_major_version -eq 11 ]; then
+        if [ $__wmui_installer_generation -eq 11 ]; then
           l_sdc_server_url=${WMUI_SDC_SERVER_URL_DEFAULT:-"https\://sdc.webmethods.io/cgi-bin/dataservewebM111.cgi"}
         else
           l_sdc_server_url=${WMUI_SDC_SERVER_URL_DEFAULT:-"https\://sdc.webmethods.io/cgi-bin/dataservewebM121.cgi"}
@@ -557,7 +581,7 @@ wmui_generate_products_zip_from_templates_list() {
   # $5 -> OPTIONAL: useLatest (true/false), default true. If true, uses products-latest-list.txt, otherwise uses products-versioned-list.txt
 
   local l_templates_list="${1}"
-  local l_installer_bin="${2:-${__wmui_default_installer_bin}}"
+  local l_installer_bin="${2:-${WMUI_INSTALL_INSTALLER_BIN:-${__wmui_default_installer_bin}}}"
   local l_output_folder="${3:-${__wmui_default_output_folder}}"
   local l_platform_string="${4:-${__wmui_default_platform_string}}"
   local l_use_latest="${5:-${__wmui_default_use_latest}}"
@@ -662,10 +686,10 @@ wmui_generate_fixes_zip_from_list_on_file() {
     return 0
   fi
 
-  local l_upd_mgr_home="${5:-${__wmui_default_umgr_home}}"
+  local l_upd_mgr_home="${5:-${WMUI_UPD_MGR_HOME:-${__wmui_default_umgr_home}}}"
   if [ ! -d "${l_upd_mgr_home}/bin" ]; then
     pu_log_w "WMUI|26| UPD_MGR Home does not contain a UPD_MGR installation, trying to bootstrap now..."
-    local l_upd_mgr_bootstrap_bin="${6:-${__wmui_default_umgr_bin}}"
+    local l_upd_mgr_bootstrap_bin="${6:-${WMUI_PATCH_UPD_MGR_BOOTSTRAP_BIN:-${__wmui_default_umgr_bin}}}"
     if [ ! -f "${l_upd_mgr_bootstrap_bin}" ]; then
       pu_log_w "WMUI|26| UPD_MGR Bootstrap binary not found, trying to obtain the default one..."
       wmui_assure_default_umgr_bin "${l_upd_mgr_bootstrap_bin}" || return $?
@@ -819,15 +843,15 @@ wmui_generate_all_zips_for_templates_list() {
   # $11 -> OPTIONAL - unified images only, default false
 
   local l_templates_list="${1}"
-  local l_installer_bin="${2:-${__wmui_default_installer_bin}}"
+  local l_installer_bin="${2:-${WMUI_INSTALL_INSTALLER_BIN:-${__wmui_default_installer_bin}}}"
   local l_per_template_products_dir="${4:-${__wmui_default_output_folder}/products}"
   local l_per_template_fixes_dir="${5:-${__wmui_default_output_folder}/fixes}"
   local l_platform_string="${6:-${__wmui_default_platform_string}}"
   local l_crt_date
   l_crt_date="$(date +%y-%m-%d)"
   local l_fixes_tag="${7:-$l_crt_date}"
-  local l_umgr_home="${8:-${__wmui_default_umgr_home}}"
-  local l_umgr_bootstrap_bin="${9:-${__wmui_default_umgr_bin}}"
+  local l_umgr_home="${8:-${WMUI_UPD_MGR_HOME:-${__wmui_default_umgr_home}}}"
+  local l_umgr_bootstrap_bin="${9:-${WMUI_PATCH_UPD_MGR_BOOTSTRAP_BIN:-${__wmui_default_umgr_bin}}}"
   local l_use_latest="${10:-${__wmui_default_use_latest}}"
   local l_output_folder_specialization='versioned'
   if [ "${l_use_latest}" = "true" ]; then
@@ -1026,8 +1050,8 @@ wmui_bootstrap_umgr() {
   # $2 - Fixes image file, mandatory for offline mode
   # $3 - OPTIONAL Where to install (webMethods Update Manager Home), default ${__wmui_default_umgr_home}
 
-  local l_umgr_bin="${1:-${__wmui_default_umgr_bin}}"
-  local l_umgr_home="${3:-${__wmui_default_umgr_home}}"
+  local l_umgr_bin="${1:-${WMUI_PATCH_UPD_MGR_BOOTSTRAP_BIN:-${__wmui_default_umgr_bin}}}"
+  local l_umgr_home="${3:-${WMUI_UPD_MGR_HOME:-${__wmui_default_umgr_home}}}"
 
   if [ ! -f "${l_umgr_bin}" ]; then
     pu_log_e "WMUI|41| webMethods Update Manager Bootstrap file not found: ${l_umgr_bin}"
@@ -1095,7 +1119,7 @@ wmui_patch_umgr() {
     pu_log_w "WMUI|42| Fixes images file ${1} does not exist! Skipping patching..."
     return 0
   fi
-  local l_umgr_home="${2:-${__wmui_default_umgr_home}}"
+  local l_umgr_home="${2:-${WMUI_UPD_MGR_HOME:-${__wmui_default_umgr_home}}}"
 
   if [ ! -d "${l_umgr_home}/UpdateManager" ]; then
     pu_log_i "WMUI|42| Update manager missing, nothing to patch..."
@@ -1122,7 +1146,7 @@ wmui_install_products() {
   # $2 - OPTIONAL: installer binary file, default is ${__wmui_default_installer_bin}
   # $3 - OPTIONAL: debugLevel for installer
 
-  local l_installer_bin="${2:-${__wmui_default_installer_bin}}"
+  local l_installer_bin="${2:-${WMUI_INSTALL_INSTALLER_BIN:-${__wmui_default_installer_bin}}}"
   if [ ! -f "${l_installer_bin}" ]; then
     pu_log_e "WMUI|43| Product installation failed: invalid installer file: ${l_installer_bin}"
     return 1
@@ -1183,8 +1207,8 @@ wmui_patch_installation() {
     return 1
   fi
 
-  local l_upd_mgr_home="${2:-${__wmui_default_umgr_home}}"
-  local l_install_dir="${3:-${__wmui_default_installation_home}}"
+  local l_upd_mgr_home="${2:-${WMUI_UPD_MGR_HOME:-${__wmui_default_umgr_home}}}"
+  local l_install_dir="${3:-${WMUI_WMSCRIPT_InstallDir:-${__wmui_default_installation_home}}}"
   local l_d
   l_d=$(date +%y-%m-%dT%H.%M.%S_%3N)
   local l_epm="${4:-${__wmui_default_epm}}"
@@ -1251,12 +1275,12 @@ wmui_remove_diagnoser_patch() {
   # $3 - OPTIONAL UPD_MGR Home, default ${__wmui_default_umgr_home}
   # $4 - OPTIONAL Installation Home, default ${__wmui_default_installation_home}
 
-  local l_upd_mgr_home="${3:-${__wmui_default_umgr_home}}"
+  local l_upd_mgr_home="${3:-${WMUI_UPD_MGR_HOME:-${__wmui_default_umgr_home}}}"
   if [ ! -f "${l_upd_mgr_home}/bin/UpdateManagerCMD.sh" ]; then
     pu_log_e "WMUI|45| Update manager not found at the indicated location ${l_upd_mgr_home}"
     return 1
   fi
-  local l_install_dir="${4:-${__wmui_default_installation_home}}"
+  local l_install_dir="${4:-${WMUI_WMSCRIPT_InstallDir:-${__wmui_default_installation_home}}}"
   if [ ! -d "${l_install_dir}" ]; then
     pu_log_e "WMUI|45| Product installation folder is missing: ${l_install_dir}"
     return 2
@@ -1428,9 +1452,15 @@ wmui_install_template_products() {
     >> "${l_temp_enhanced_template}"
 
   ## 3. Call installation function
+
+  # Parameters
+  # $1 - script file for installer
+  # $2 - OPTIONAL: installer binary file, default is ${__wmui_default_installer_bin}
+  # $3 - OPTIONAL: debugLevel for installer
+
   if ! wmui_install_products \
-    "${3}" \
     "${l_temp_enhanced_template}" \
+    "${3}" \
     "${2}"; then
     pu_log_e "WMUI|47| Error while installing products according to template ${1}"
     pu_log_d "WMUI|47| Leaving temp file ${l_temp_enhanced_template} for diagnostics"

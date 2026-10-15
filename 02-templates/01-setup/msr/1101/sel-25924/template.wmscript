@@ -9,7 +9,6 @@ TaskEngineRuntimeTitleBlock=0
 IntegrationServerNetworkInterface=__VERSION1__,
 IntegrationServerDBURL.Name=__VERSION1__,
 IntegrationServerPool.Name=__VERSION1__,
-ServerURL=https\://sdc.webmethods.io/cgi-bin/dataservewebM111.cgi
 IntegrationServerDBPass.Name=__VERSION1__,
 IntegrationServerNetworkInterfaceBlock=0
 IntegrationServerDBMsgblock=1
@@ -31,7 +30,7 @@ InstallDir=${WMUI_WMSCRIPT_InstallDir}
 IntegrationServerdiagnosticPort=__VERSION1__,${WMUI_WMSCRIPT_IntegrationServerdiagnosticPort}
 IntegrationServerPort=__VERSION1__,${WMUI_WMSCRIPT_IntegrationServerPort}
 IntegrationServersecurePort=__VERSION1__,${WMUI_WMSCRIPT_IntegrationServersecurePort}
-TaskEngineRuntimeConnectionName=__VERSION1__,${TaskEngineRuntimeConnectionName}
+TaskEngineRuntimeConnectionName=__VERSION1__,${WMUI_WMSCRIPT_TaskEngineRuntimeConnectionName}
 TaskEngineRuntimeDriverName=__VERSION1__,${WMUI_WMSCRIPT_TaskEngineRuntimeDriverName}
 # Example and default value for postgres
 # 6,0,1,2,3,4,5_,Oracle,SQL+Server,DB2+for+Linux%2C+UNIX%2C+Windows,MySQL+Community+Edition,MySQL+Enterprise+Edition,PostgreSQL

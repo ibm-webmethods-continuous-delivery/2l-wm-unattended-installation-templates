@@ -1,7 +1,7 @@
 services:
   d:
     # downloader service
-    image: alpine
+    image: alpine:3
     volumes:
       - ${H_PU_HOME}:${TEST_PU_HOME}
       - ../../../:${TEST_WMUI_HOME}

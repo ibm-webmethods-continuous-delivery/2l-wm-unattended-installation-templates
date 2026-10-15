@@ -14,8 +14,8 @@ export WMUI_WMSCRIPT_IntegrationServerdiagnosticPort="${WMUI_WMSCRIPT_Integratio
 # Section 3 - Computed values
 
 # Section 4 - Constants
-
-export WMUI_CURRENT_SETUP_TEMPLATE_PATH="MSR/1101/simple"
+export WMUI_INSTALLER_GENERATION=11   # products ≤11.x require the v11 installer+umgr binary pair
+export WMUI_CURRENT_SETUP_TEMPLATE_PATH="msr/1101/simple"
 
 pu_log_i "Template environment sourced successfully"
 pu_log_full_env

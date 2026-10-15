@@ -178,7 +178,7 @@ wmui_hunt_for_file "02.templates/01.setup/APIGateway/1101/default" "template.wms
 **Purpose**: Ensure the default Update Manager bootstrap binary is available.
 
 **Parameters**:
-- `$1` - OPTIONAL: Update Manager binary location (default: `${WMUI_INSTALL_INSTALLER_BIN}` or `${__wmui_default_umgr_bin}`)
+- `$1` - OPTIONAL: Update Manager binary location (default: `${WMUI_PATCH_UPD_MGR_BOOTSTRAP_BIN}` or `${__wmui_default_umgr_bin}`)
 
 **Return Codes**:
 - `0` - Success (Update Manager binary assured)
@@ -473,7 +473,7 @@ Generates JSON inventory file compatible with Update Manager.
 **Parameters**:
 - `$1` - Fixes image file
 - `$2` - OPTIONAL: Update Manager home (default: `${__wmui_default_umgr_home}`)
-- `$3` - OPTIONAL: Installation home (default: `${__wmui_default_installation_home}`)
+- `$3` - OPTIONAL: Installation home (default: `${WMUI_WMSCRIPT_InstallDir}` or `${__wmui_default_installation_home}`)
 - `$4` - OPTIONAL: Engineering patch modifier (default: `${__wmui_default_epm}` = `N`)
 - `$5` - OPTIONAL: Engineering patch diagnoser key (required if `$4=Y`)
 
@@ -506,7 +506,7 @@ Generates JSON inventory file compatible with Update Manager.
 - `$1` - Engineering patch diagnoser key (e.g., `"5437713_PIE-68082_5"`)
 - `$2` - Engineering patch IDs list (e.g., `"5437713_PIE-68082_1.0.0.0005-0001"`)
 - `$3` - OPTIONAL: Update Manager home (default: `${__wmui_default_umgr_home}`)
-- `$4` - OPTIONAL: Installation home (default: `${__wmui_default_installation_home}`)
+- `$4` - OPTIONAL: Installation home (default: `${WMUI_WMSCRIPT_InstallDir}` or `${__wmui_default_installation_home}`)
 
 **Return Codes**:
 - `0` - Success
